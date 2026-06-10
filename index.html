@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲥鱼多刺 · 个人主页</title>
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0a0e1a;
+    color: #e0e6f0;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  a { color: #6ea8fe; text-decoration: none; }
+  a:hover { color: #a0c4ff; }
+
+  /* ===== Layout ===== */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== Header / Hero ===== */
+  .hero {
+    padding: 80px 0 48px;
+    text-align: center;
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+  }
+  .hero-name {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #e0e6f0, #6ea8fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-top: 20px;
+  }
+  .hero-avatar {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(110,168,254,0.3);
+    box-shadow: 0 0 24px rgba(59,130,246,0.15);
+  }
+  .hero-title {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: #8899b8;
+    font-weight: 400;
+  }
+  .hero-tags {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tag {
+    padding: 4px 14px;
+    border: 1px solid rgba(110,168,254,0.3);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: #6ea8fe;
+    background: rgba(110,168,254,0.06);
+  }
+
+  /* ===== Section ===== */
+  .section {
+    padding: 48px 0;
+  }
+  .section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #c8d6e8;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 3px; height: 18px;
+    background: #3b82f6;
+    border-radius: 2px;
+  }
+
+  /* ===== About ===== */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .about-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .about-card h3 {
+    font-size: 0.9rem;
+    color: #6ea8fe;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .about-card p, .about-card ul {
+    font-size: 0.88rem;
+    color: #9aa8c0;
+  }
+  .about-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .about-card ul li::before {
+    content: '·';
+    margin-right: 6px;
+    color: #3b82f6;
+  }
+
+  /* ===== Portfolio ===== */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .portfolio-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 24px 20px;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+  .portfolio-card:hover {
+    border-color: rgba(110,168,254,0.3);
+    transform: translateY(-2px);
+  }
+  .portfolio-card .card-tag {
+    font-size: 0.72rem;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: rgba(59,130,246,0.12);
+    color: #6ea8fe;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .portfolio-card h3 {
+    font-size: 1rem;
+    color: #d0daea;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .portfolio-card p {
+    font-size: 0.84rem;
+    color: #7e8fa6;
+  }
+
+  /* ===== Floating Chat Window ===== */
+  .chat-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3a5f, #3b82f6);
+    border: 2px solid rgba(110,168,254,0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.35);
+    z-index: 1000;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .chat-launcher:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 24px rgba(59,130,246,0.5);
+  }
+  .chat-launcher img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .floating-chat {
+    position: fixed;
+    right: 24px;
+    bottom: 96px;
+    width: 360px;
+    background: rgba(15, 20, 35, 0.95);
+    border: 1px solid rgba(110,168,254,0.2);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 1001;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  .floating-chat.open {
+    display: flex;
+    animation: chatSlide 0.25s ease;
+  }
+  @keyframes chatSlide {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .floating-chat.dragging {
+    transition: none;
+    user-select: none;
+  }
+
+  .chat-header {
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: grab;
+  }
+  .chat-header:active { cursor: grabbing; }
+  .chat-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(110,168,254,0.3);
+    flex-shrink: 0;
+  }
+  .chat-header-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .chat-header-info h4 {
+    font-size: 0.9rem;
+    color: #c8d6e8;
+    font-weight: 500;
+  }
+  .chat-header-info span {
+    font-size: 0.72rem;
+    color: #5a6a80;
+    display: block;
+  }
+  .chat-close {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: #8899b8;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .chat-close:hover { background: rgba(255,255,255,0.08); }
+
+  .chat-messages {
+    height: 340px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .msg {
+    display: flex;
+    gap: 8px;
+    max-width: 85%;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+  .msg.bot .msg-avatar {
+    border: 1px solid rgba(110,168,254,0.3);
+  }
+  .msg.user .msg-avatar {
+    background: rgba(255,255,255,0.08);
+    color: #8899b8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+  .msg.bot .msg-bubble {
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.12);
+    color: #c8d6e8;
+    border-top-left-radius: 3px;
+  }
+  .msg.user .msg-bubble {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #d0daea;
+    border-top-right-radius: 3px;
+  }
+
+  .quick-questions {
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .quick-btn {
+    padding: 5px 12px;
+    border: 1px solid rgba(110,168,254,0.2);
+    border-radius: 16px;
+    background: transparent;
+    color: #6ea8fe;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .quick-btn:hover {
+    background: rgba(110,168,254,0.1);
+    border-color: rgba(110,168,254,0.4);
+  }
+
+  .chat-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 8px;
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #d0daea;
+    font-size: 0.82rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .chat-input::placeholder { color: #4a5a70; }
+  .chat-input:focus { border-color: rgba(59,130,246,0.4); }
+  .chat-send {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #1e3a5f, #3b82f6);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+  }
+  .chat-send:hover { opacity: 0.85; }
+
+  .typing-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #6ea8fe;
+    animation: blink 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 32px 0;
+    font-size: 0.78rem;
+    color: #3a4a60;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .hero { padding: 56px 0 36px; }
+    .hero-name { font-size: 1.8rem; }
+    .about-grid { grid-template-columns: 1fr; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .floating-chat {
+      right: 12px;
+      left: 12px;
+      width: auto;
+      bottom: 88px;
+    }
+    .chat-messages { height: 300px; }
+    .msg { max-width: 92%; }
+    .chat-launcher {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container">
+    <img class="hero-avatar" src="avatar.jpg" alt="鲥鱼多刺">
+    <h1 class="hero-name">鲥鱼多刺</h1>
+    <p class="hero-title">正在学习用 AI 做产品的内容策划</p>
+    <div class="hero-tags">
+      <span class="tag">写小说</span>
+      <span class="tag">文学·哲学·心理学</span>
+      <span class="tag">AI 应用实践</span>
+      <span class="tag">内容表达</span>
+      <span class="tag">知识整理</span>
+    </div>
+  </div>
+</header>
+
+<!-- About -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">关于我</h2>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>做事风格</h3>
+        <ul>
+          <li>把复杂的事情简单化</li>
+          <li>把抽象的东西具体化</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>擅长方向</h3>
+        <ul>
+          <li>内容表达</li>
+          <li>AI 应用</li>
+          <li>知识整理</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>关注领域</h3>
+        <ul>
+          <li>写小说、读小说</li>
+          <li>文学、哲学、心理学</li>
+          <li>AI 应用实践</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>当前状态</h3>
+        <p>正在学习用 AI 做产品，探索技术与内容的交汇点。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">作品集</h2>
+    <div class="portfolio-grid">
+      <div class="portfolio-card">
+        <span class="card-tag">内容策划</span>
+        <h3>AI 工具使用指南系列</h3>
+        <p>将复杂的 AI 工具操作拆解为可执行的步骤，帮助新手快速上手。</p>
+      </div>
+      <div class="portfolio-card">
+        <span class="card-tag">小说写作</span>
+        <h3>短篇集《夜行列车》</h3>
+        <p>以城市夜行为背景，探索人在孤独中的自我对话与微小确幸。</p>
+      </div>
+      <div class="portfolio-card">
+        <span class="card-tag">AI 应用</span>
+        <h3>数字分身对话系统</h3>
+        <p>用 AI 模拟个人思维风格，让访客通过对话了解真实的我。</p>
+      </div>
+      <div class="portfolio-card">
+        <span class="card-tag">知识整理</span>
+        <h3>哲学入门笔记</h3>
+        <p>将存在主义、现象学等抽象概念转化为日常可感的思考框架。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Floating Chat Launcher -->
+<button class="chat-launcher" id="chatLauncher" title="和我的数字分身聊聊">
+  <img src="avatar.jpg" alt="鲥鱼多刺">
+</button>
+
+<!-- Floating Chat Window -->
+<div class="floating-chat" id="floatingChat">
+  <div class="chat-header" id="chatHeader">
+    <img class="chat-avatar" src="avatar.jpg" alt="鲥鱼多刺">
+    <div class="chat-header-info">
+      <h4>鲥鱼多刺的数字分身</h4>
+      <span>模拟我的思维方式 · 拖动顶部可移动</span>
+    </div>
+    <button class="chat-close" id="chatClose" title="关闭">×</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">
+      <img class="msg-avatar" src="avatar.jpg" alt="鲥">
+      <div class="msg-bubble">嗨，我是鲥鱼多刺的数字分身。你可以问我任何关于我、我的想法或我在做的事情的问题。随便聊就好～</div>
+    </div>
+  </div>
+  <div class="quick-questions">
+    <button class="quick-btn" onclick="sendQuick(this)">你现在在想什么？</button>
+    <button class="quick-btn" onclick="sendQuick(this)">你迷茫吗？</button>
+    <button class="quick-btn" onclick="sendQuick(this)">为什么叫鲥鱼多刺？</button>
+    <button class="quick-btn" onclick="sendQuick(this)">你怎么看待 AI？</button>
+  </div>
+  <div class="chat-input-area">
+    <input class="chat-input" id="chatInput" type="text" placeholder="输入你想问的..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="chat-send" onclick="sendMessage()">发送</button>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">鲥鱼多刺 · 个人主页</div>
+</footer>
+
+<script>
+// ===== Mock responses based on keyword matching =====
+const responses = [
+  {
+    keywords: ['想什么', '在想', '思考', '最近想'],
+    answer: '最近在想一件事——我们这代人好像总在"准备生活"，总觉得等某个节点到了，生活才算真正开始。但其实你回头看，那些"准备"本身就是生活。就像写小说，你以为是等灵感来了才动笔，但其实动笔本身就是灵感的一部分。'
+  },
+  {
+    keywords: ['迷茫', '方向', '不知道', '困惑'],
+    answer: '迷茫是常态，我反而觉得不迷茫才需要警惕。迷茫说明你在认真想问题，而不是随波逐流。我自己的方式是：迷茫的时候不要急着找答案，先把手头的事情做好。就像雾天开车，你看不清远方，但眼前的路还是看得见的，慢慢开，雾总会散。'
+  },
+  {
+    keywords: ['鲥鱼', '名字', '为什么叫', '多刺'],
+    answer: '鲥鱼是一种很美味的鱼，但刺特别多。我觉得这个名字挺像我的——有些东西值得你耐心去对待，虽然过程可能不那么顺滑。而且"多刺"也提醒我，好的内容不一定好消化，但值得慢慢品味。'
+  },
+  {
+    keywords: ['AI', '人工智能', 'ai', '技术'],
+    answer: 'AI 对我来说不是替代者，而是一面镜子。它帮我看到自己思维的盲区，也让我更清楚什么是真正属于"人"的东西。比如 AI 能写出流畅的句子，但那种"我经历过所以懂"的感觉，它给不了。我现在的方向就是用 AI 做产品，但核心永远是人的需求，不是技术本身。'
+  },
+  {
+    keywords: ['小说', '写作', '写小说', '读小说'],
+    answer: '写小说对我来说是一种整理思维的方式。当你把一个想法变成故事的时候，它就不再是抽象的了——它有了场景、有了人物、有了因果。读小说也是，好的小说能让你在别人的经历里看见自己。我最近在写的短篇，主题是城市里那些"看不见的连接"，就是陌生人之间微妙的共鸣。'
+  },
+  {
+    keywords: ['哲学', '心理学', '文学'],
+    answer: '这三个领域对我来说是一体的。文学给你感受力，哲学给你思考框架，心理学帮你理解为什么你会这样感受和思考。比如存在主义听起来很抽象，但你一旦经历过"选择焦虑"，你就懂了——那种自由带来的眩晕感，就是存在主义在说的东西。我喜欢把这种抽象和具体连起来。'
+  },
+  {
+    keywords: ['内容', '策划', '表达'],
+    answer: '内容策划的核心不是"写什么"，而是"为什么写"。我做事的习惯是先搞清楚目的，再找形式。把复杂的事情简单化，不是删减信息，而是找到最本质的那个点。就像一个好的比喻，不是简化了知识，而是让你突然"看见"了它。'
+  },
+  {
+    keywords: ['知识', '整理', '笔记'],
+    answer: '知识整理不是搬运，是翻译。把一个领域的概念用另一个领域的人能听懂的话说出来，这中间的"转译"才是价值。我做笔记的习惯是：不记原文，记我自己的理解。如果我能用自己的话说清楚，说明我真的懂了。'
+  },
+  {
+    keywords: ['简单', '复杂', '抽象', '具体'],
+    answer: '我特别相信一件事：如果你不能把一个概念用简单的语言说清楚，那你可能还没有真正理解它。简单不是浅薄，是经过消化之后的清晰。就像爱因斯坦说的，"如果你不能把它解释给六岁的小孩听，你自己也没真正懂"。我一直在练习这种能力。'
+  },
+  {
+    keywords: ['产品', '做产品', '学习'],
+    answer: '学做产品的过程让我意识到，好的产品和好的内容有一个共同点：都是站在使用者的角度想问题。不是"我能做什么"，而是"你需要什么"。我现在还在学习阶段，但越来越觉得，技术是工具，同理心才是核心竞争力。'
+  }
+];
+
+// Default response when no keyword matches
+const defaultResponses = [
+  '这个问题挺有意思的，让我想想怎么回答……我觉得很多问题没有标准答案，但思考的过程本身就有价值。你可以换个角度问我，或者试试问我关于写作、AI、哲学这些话题。',
+  '嗯，这个问题我可能需要更多时间想清楚。不过我的习惯是，想不清楚的时候先不急着给答案。你可以问我更具体的问题，比如关于我的兴趣或者我在做的事情。',
+  '好问题。我可能没法给出一个完美的回答，但我可以说说我的直觉——很多看似复杂的问题，拆开来看其实没那么可怕。你愿意的话，可以更具体地聊聊你想了解什么？'
+];
+
+function findResponse(input) {
+  const text = input.toLowerCase();
+  for (const r of responses) {
+    if (r.keywords.some(k => text.includes(k.toLowerCase()))) {
+      return r.answer;
+    }
+  }
+  return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+}
+
+function addMessage(content, type) {
+  const container = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = `msg ${type}`;
+  const avatarHTML = type === 'bot'
+    ? '<img class="msg-avatar" src="avatar.jpg" alt="鲥">'
+    : '<div class="msg-avatar">你</div>';
+  msg.innerHTML = `
+    ${avatarHTML}
+    <div class="msg-bubble">${content}</div>
+  `;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addTypingIndicator() {
+  const container = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+  msg.id = 'typingIndicator';
+  msg.innerHTML = `
+    <img class="msg-avatar" src="avatar.jpg" alt="鲥">
+    <div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+  `;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMessage(text, 'user');
+  addTypingIndicator();
+  // Simulate thinking delay
+  const delay = 800 + Math.random() * 1200;
+  setTimeout(() => {
+    removeTypingIndicator();
+    addMessage(findResponse(text), 'bot');
+  }, delay);
+}
+
+function sendQuick(btn) {
+  const text = btn.textContent;
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+// ===== Toggle floating chat =====
+const floatingChat = document.getElementById('floatingChat');
+const chatLauncher = document.getElementById('chatLauncher');
+const chatClose = document.getElementById('chatClose');
+
+chatLauncher.addEventListener('click', () => {
+  floatingChat.classList.toggle('open');
+  if (floatingChat.classList.contains('open')) {
+    setTimeout(() => document.getElementById('chatInput').focus(), 150);
+  }
+});
+
+chatClose.addEventListener('click', () => {
+  floatingChat.classList.remove('open');
+});
+
+// ===== Drag floating chat =====
+const chatHeader = document.getElementById('chatHeader');
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let winStartX = 0;
+let winStartY = 0;
+
+chatHeader.addEventListener('mousedown', (e) => {
+  if (e.target.tagName === 'BUTTON') return;
+  isDragging = true;
+  floatingChat.classList.add('dragging');
+  const rect = floatingChat.getBoundingClientRect();
+  // Switch from right/bottom positioning to left/top for dragging
+  floatingChat.style.left = rect.left + 'px';
+  floatingChat.style.top = rect.top + 'px';
+  floatingChat.style.right = 'auto';
+  floatingChat.style.bottom = 'auto';
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  winStartX = rect.left;
+  winStartY = rect.top;
+  e.preventDefault();
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - dragStartX;
+  const dy = e.clientY - dragStartY;
+  let newX = winStartX + dx;
+  let newY = winStartY + dy;
+  // Keep within viewport
+  const rect = floatingChat.getBoundingClientRect();
+  const maxX = window.innerWidth - rect.width;
+  const maxY = window.innerHeight - rect.height;
+  newX = Math.max(0, Math.min(newX, maxX));
+  newY = Math.max(0, Math.min(newY, maxY));
+  floatingChat.style.left = newX + 'px';
+  floatingChat.style.top = newY + 'px';
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging) {
+    isDragging = false;
+    floatingChat.classList.remove('dragging');
+  }
+});
+
+// Touch support
+chatHeader.addEventListener('touchstart', (e) => {
+  if (e.target.tagName === 'BUTTON') return;
+  isDragging = true;
+  floatingChat.classList.add('dragging');
+  const rect = floatingChat.getBoundingClientRect();
+  floatingChat.style.left = rect.left + 'px';
+  floatingChat.style.top = rect.top + 'px';
+  floatingChat.style.right = 'auto';
+  floatingChat.style.bottom = 'auto';
+  const touch = e.touches[0];
+  dragStartX = touch.clientX;
+  dragStartY = touch.clientY;
+  winStartX = rect.left;
+  winStartY = rect.top;
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+  if (!isDragging) return;
+  const touch = e.touches[0];
+  const dx = touch.clientX - dragStartX;
+  const dy = touch.clientY - dragStartY;
+  let newX = winStartX + dx;
+  let newY = winStartY + dy;
+  const rect = floatingChat.getBoundingClientRect();
+  const maxX = window.innerWidth - rect.width;
+  const maxY = window.innerHeight - rect.height;
+  newX = Math.max(0, Math.min(newX, maxX));
+  newY = Math.max(0, Math.min(newY, maxY));
+  floatingChat.style.left = newX + 'px';
+  floatingChat.style.top = newY + 'px';
+}, { passive: true });
+
+document.addEventListener('touchend', () => {
+  if (isDragging) {
+    isDragging = false;
+    floatingChat.classList.remove('dragging');
+  }
+});
+</script>
+</body>
+</html>
